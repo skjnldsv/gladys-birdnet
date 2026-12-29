@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { validateWidgetContent } from '@gladysassistant/integration-sdk';
-import { getSpeciesImage, localDate } from '../src/birdnet.js';
+import { getSpeciesImage, getSpeciesSummary, localDate } from '../src/birdnet.js';
 import { DEFAULT_CONFIG } from '../src/config.js';
 import { findOddBird } from '../src/oddBird.js';
 import { WIDGETS, getWidgetImage } from '../src/widgets.js';
@@ -136,6 +136,24 @@ test('images: retried while BirdNET-Go fetches them, dropped when there is none'
   assert.equal(image, 'bird-upupa-epops');
   await assert.rejects(getWidgetImage(image, config), /No picture/);
   assert.equal(cards(await get('top_birds'))[0].image, undefined);
+});
+
+test('odd bird: a confidence equal to the minimum is accepted', () => {
+  const regular = bird('Passer domesticus', 5000, 60);
+  const visitor = bird('Tyto alba', 1, 0, 0, 0.57); // 0.57 * 100 = 56.99999999999999
+  assert.equal(findOddBird([regular, visitor], [visitor], { minConfidence: 57 }).status, 'found');
+});
+
+test('connection errors name their cause', async () => {
+  const closed = createServer();
+  await new Promise((resolve) => {
+    closed.listen(0, '127.0.0.1', resolve);
+  });
+  const { port } = closed.address();
+  await new Promise((resolve) => {
+    closed.close(resolve);
+  });
+  await assert.rejects(getSpeciesSummary(`http://127.0.0.1:${port}`), /^Error: ECONNREFUSED$/);
 });
 
 test('localDate crosses month ends', () => {

@@ -21,7 +21,7 @@ export function findOddBird(allTime, recent, { minConfidence, now = Date.now() }
   const allDetections = allTime.reduce((sum, s) => sum + s.count, 0);
 
   const [bird] = recent
-    .filter((s) => (s.max_confidence ?? 0) * 100 >= minConfidence)
+    .filter((s) => (s.max_confidence ?? 0) >= minConfidence / 100)
     .map((s) => {
       const total = totals.get(s.scientific_name) ?? s;
       return {

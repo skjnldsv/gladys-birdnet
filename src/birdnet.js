@@ -12,6 +12,9 @@ async function getJson(baseUrl, path) {
   }
   const response = await fetch(`${baseUrl}/api/v2${path}`, {
     signal: AbortSignal.timeout(API_TIMEOUT_MS),
+  }).catch((error) => {
+    // fetch only says "fetch failed": the useful part (ECONNREFUSED, ENOTFOUND...) is in the cause.
+    throw new Error(error.cause?.code ?? error.message, { cause: error });
   });
   if (!response.ok) {
     throw new Error(`BirdNET-Go answered HTTP ${response.status}`);
