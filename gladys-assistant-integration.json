@@ -1,0 +1,106 @@
+{
+  "manifest_version": 1,
+  "type": "provider",
+  "name": "BirdNET-Go",
+  "description": {
+    "en": "The birds your own microphone hears: most heard, odd visitors and latest ones.",
+    "fr": "Les oiseaux entendus par votre micro : les plus fréquents, les rares, les derniers."
+  },
+  "version": "1.0.0",
+  "docker_image": "ghcr.io/skjnldsv/gladys-birdnet:1.0.0",
+  "cover_image": "https://raw.githubusercontent.com/skjnldsv/gladys-birdnet/main/cover.png",
+  "gladys_version": ">=5.1.0",
+  "categories": ["environment"],
+  "config_schema": [
+    {
+      "key": "birdnet_url",
+      "type": "string",
+      "label": { "en": "BirdNET-Go address", "fr": "Adresse de BirdNET-Go" },
+      "description": {
+        "en": "Address on your local network. Use an IP address, not localhost.",
+        "fr": "Adresse sur votre réseau local. Utilisez une adresse IP, pas localhost."
+      },
+      "placeholder": { "en": "http://192.168.1.10:8080", "fr": "http://192.168.1.10:8080" },
+      "required": true
+    },
+    {
+      "key": "min_confidence",
+      "type": "number",
+      "label": {
+        "en": "Minimum confidence for an odd bird (%)",
+        "fr": "Confiance minimale pour un oiseau rare (%)"
+      },
+      "description": {
+        "en": "Rare birds are often mistakes. Raise it if you see unlikely species.",
+        "fr": "Un oiseau rare est souvent une erreur. Augmentez en cas d'espèces improbables."
+      },
+      "required": false,
+      "default": 80,
+      "min": 0,
+      "max": 100
+    }
+  ],
+  "actions": [
+    {
+      "key": "test_connection",
+      "label": { "en": "Test the connection", "fr": "Tester la connexion" },
+      "timeout_seconds": 15
+    }
+  ],
+  "widgets": [
+    {
+      "key": "top_birds",
+      "label": { "en": "Most heard birds", "fr": "Oiseaux les plus entendus" },
+      "description": {
+        "en": "The species heard the most, with pictures.",
+        "fr": "Les espèces les plus entendues, en photo."
+      },
+      "icon": "award",
+      "settings": [
+        {
+          "key": "period",
+          "type": "select",
+          "label": { "en": "Period", "fr": "Période" },
+          "default": "7",
+          "options": [
+            { "value": "1", "label": { "en": "Today", "fr": "Aujourd'hui" } },
+            { "value": "7", "label": { "en": "7 days", "fr": "7 jours" } },
+            { "value": "30", "label": { "en": "30 days", "fr": "30 jours" } },
+            { "value": "0", "label": { "en": "Everything", "fr": "Tout" } }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "odd_bird",
+      "label": { "en": "Odd bird", "fr": "Drôle d'oiseau" },
+      "description": {
+        "en": "The most unusual species heard lately.",
+        "fr": "L'espèce la plus inhabituelle entendue récemment."
+      },
+      "icon": "help-circle",
+      "settings": [
+        {
+          "key": "window",
+          "type": "select",
+          "label": { "en": "Heard within", "fr": "Entendu depuis" },
+          "default": "2",
+          "options": [
+            { "value": "1", "label": { "en": "Today", "fr": "Aujourd'hui" } },
+            { "value": "2", "label": { "en": "Since yesterday", "fr": "Hier" } },
+            { "value": "7", "label": { "en": "7 days", "fr": "7 jours" } }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "latest_birds",
+      "label": { "en": "Latest birds", "fr": "Derniers oiseaux" },
+      "description": {
+        "en": "The last species heard, one row each.",
+        "fr": "Les dernières espèces entendues, une ligne chacune."
+      },
+      "icon": "clock"
+    }
+  ]
+}
