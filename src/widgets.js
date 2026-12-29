@@ -80,14 +80,11 @@ async function topBirds({ settings, config }) {
     {
       type: 'card-list',
       display: 'list',
-      items: species.slice(0, MAX_ROWS).map((s, index) => ({
+      items: species.slice(0, MAX_ROWS).map((s) => ({
         title: s.common_name || s.scientific_name,
-        subtitle: s.scientific_name,
+        // Not in a badge, Gladys would put it on a third line.
+        subtitle: `${s.scientific_name} · ${s.count}×`,
         image: imageKey(s.scientific_name),
-        badge: {
-          text: `${s.count}×`,
-          color: index === 0 ? WIDGET_COLORS.SUCCESS : WIDGET_COLORS.NEUTRAL,
-        },
       })),
     },
   ]);
@@ -162,9 +159,8 @@ async function latestBirds({ config }) {
       display: 'list',
       items: [...latest.values()].slice(0, MAX_ROWS).map((d) => ({
         title: d.commonName || d.scientificName,
-        subtitle: `${d.date.slice(8, 10)}/${d.date.slice(5, 7)} · ${d.time.slice(0, 5)}`,
+        subtitle: `${dayMonth(d.date)} · ${d.time.slice(0, 5)} · ${percent(d.confidence)} %`,
         image: imageKey(d.scientificName),
-        badge: { text: `${percent(d.confidence)} %`, color: WIDGET_COLORS.NEUTRAL },
       })),
     },
   ]);

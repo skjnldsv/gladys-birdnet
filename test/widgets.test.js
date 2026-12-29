@@ -63,7 +63,7 @@ test('top birds: sorted, capped to 8 rows, accepted by the SDK validator', async
   const content = await get('top_birds');
   assert.deepEqual(validateWidgetContent(content), []);
   assert.equal(cards(content).length, 8);
-  assert.equal(cards(content)[0].badge.text, '12×');
+  assert.equal(cards(content)[0].subtitle, 'Species number11x · 12×');
 });
 
 test('latest birds: one row per species, newest first', async () => {
@@ -83,9 +83,8 @@ test('latest birds: one row per species, newest first', async () => {
   assert.deepEqual(validateWidgetContent(content), []);
   assert.deepEqual(
     cards(content).map((c) => c.subtitle),
-    ['26/12 · 18:02', '26/12 · 17:00'],
+    ['26/12 · 18:02 · 91 %', '26/12 · 17:00 · 91 %'],
   );
-  assert.equal(cards(content)[0].badge.text, '91 %');
 });
 
 test('empty database: every widget still renders', async () => {
