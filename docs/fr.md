@@ -1,28 +1,33 @@
 # BirdNET-Go
 
-Trois widgets de tableau de bord alimentés par votre propre station [BirdNET-Go](https://github.com/tphakala/birdnet-go).
+Retrouvez sur votre tableau de bord les oiseaux entendus par votre propre station [BirdNET-Go](https://github.com/tphakala/birdnet-go). Il y a trois widgets :
 
-- **Oiseaux les plus entendus** : les espèces les plus entendues sur la période choisie.
-- **Drôle d'oiseau** : l'espèce la plus inhabituelle entendue récemment chez vous.
+- **Oiseaux les plus entendus** : ceux qui chantent le plus chez vous, sur la période de votre choix.
 - **Derniers oiseaux** : les dernières espèces entendues, une ligne chacune.
+- **Drôle d'oiseau** : le visiteur le plus inhabituel de ces derniers jours.
 
 ## Prérequis
 
 - Gladys 5.1 ou plus récent.
-- BirdNET-Go installé sur votre réseau et qui détecte déjà des oiseaux.
+- BirdNET-Go installé sur votre réseau et qui entend déjà des oiseaux.
 
 ## Configuration
 
-Saisissez l'adresse de BirdNET-Go, par exemple `http://192.168.1.10:8080`, enregistrez, puis cliquez sur **Tester la connexion**. Ajoutez ensuite les widgets depuis l'éditeur du tableau de bord.
+1. Saisissez l'adresse de BirdNET-Go, par exemple `http://192.168.1.10:8080`, puis enregistrez.
+2. Cliquez sur **Tester la connexion**. Le nombre d'espèces trouvées s'affiche.
+3. Ajoutez les widgets depuis l'éditeur du tableau de bord.
 
-Les noms d'oiseaux sont dans la langue réglée dans BirdNET-Go.
+Les noms d'oiseaux sont dans la langue choisie dans BirdNET-Go. L'intégration ne fait que lire, elle n'y modifie jamais rien.
 
 ## Comment le drôle d'oiseau est choisi
 
-Un oiseau est inhabituel s'il n'avait jamais été entendu avant la période choisie, ou s'il représente moins de 1 % de tout ce que la station a entendu. Le plus rare est affiché. Rien n'est affiché la première semaine, quand toutes les espèces sont nouvelles.
+Un oiseau est inhabituel s'il n'avait jamais été entendu avant la période choisie, ou s'il représente moins de 1 % de tout ce que votre station a entendu. S'il y en a plusieurs, c'est le plus rare qui s'affiche.
+
+La première semaine, toutes les espèces sont nouvelles. Le widget indique donc qu'il découvre encore les habitués, c'est normal.
 
 ## Dépannage
 
 - **Injoignable** : utilisez l'adresse IP de la machine, pas `localhost`.
-- **HTTP 401** : le mode privé de BirdNET-Go est activé. L'intégration ne se connecte pas à un compte, désactivez ce mode.
-- **Espèces improbables** : vérifiez les coordonnées dans BirdNET-Go, ou augmentez la confiance minimale.
+- **HTTP 401** : le mode privé de BirdNET-Go est activé. L'intégration ne se connecte pas à un compte, il faut donc désactiver ce mode.
+- **HTTP 403 ou 404, alors que tout marche dans le navigateur** : votre reverse proxy n'accepte sans doute que votre réseau local. Les intégrations tournent dans leur propre réseau Docker : autorisez-le dans le proxy, ou utilisez l'adresse directe de BirdNET-Go.
+- **Un oiseau qui ne peut pas vivre chez vous** : vérifiez les coordonnées dans BirdNET-Go, ou augmentez la confiance minimale.
