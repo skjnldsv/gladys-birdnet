@@ -1,6 +1,6 @@
 {
   "name": "gladys-birdnet",
-  "version": "1.0.0",
+  "version": "1.0.0-beta.1",
   "private": true,
   "description": "Gladys Assistant integration showing the birds heard by BirdNET-Go.",
   "author": "John Molakvoæ",
