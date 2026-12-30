@@ -35,10 +35,6 @@ export async function getSpeciesSummary(baseUrl, days = 0) {
   return (await getJson(baseUrl, `/analytics/species/summary${query}`)) ?? [];
 }
 
-export async function getRecentDetections(baseUrl, limit) {
-  return (await getJson(baseUrl, `/detections/recent?limit=${limit}`)) ?? [];
-}
-
 /**
  * Picture of a species, as raw base64. BirdNET-Go answers 503 while it fetches
  * a picture it does not have yet, so that status is retried.
