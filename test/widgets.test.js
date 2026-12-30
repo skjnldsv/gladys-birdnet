@@ -5,7 +5,8 @@ import { readFile } from 'node:fs/promises';
 import { validateWidgetContent } from '@gladysassistant/integration-sdk';
 import { getSpeciesImage, getSpeciesSummary, localDate } from '../src/birdnet.js';
 import { DEFAULT_CONFIG } from '../src/config.js';
-import { findOddBird } from '../src/oddBird.js';
+import { findOddBirds } from '../src/oddBird.js';
+import { createOddBirdAlert } from '../src/oddBirdAlert.js';
 import { WIDGETS, getWidgetImage } from '../src/widgets.js';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -104,12 +105,56 @@ test('odd bird: low confidence, regulars and the first week are ignored', () => 
   const doubtful = bird('Bubo scandiacus', 1, 0, 0, 0.6);
   const options = { minConfidence: 80 };
   assert.equal(
-    findOddBird([regular, doubtful], [{ ...regular, count: 100 }, doubtful], options).status,
+    findOddBirds([regular, doubtful], [{ ...regular, count: 100 }, doubtful], options).status,
     'none',
   );
   const fresh = bird('Turdus merula', 3, 2);
-  assert.equal(findOddBird([fresh], [fresh], options).status, 'learning');
-  assert.equal(findOddBird([], [], options).status, 'learning');
+  assert.equal(findOddBirds([fresh], [fresh], options).status, 'learning');
+  assert.equal(findOddBirds([], [], options).status, 'learning');
+});
+
+test('odd bird alert: once per bird, silent at startup, tried again when Gladys refuses', async () => {
+  const published = [];
+  let refuse = false;
+  const alert = createOddBirdAlert(async (b) => {
+    if (refuse) {
+      throw new Error('refused');
+    }
+    published.push(b.scientific_name);
+  });
+  const hear = async (...birds) => {
+    allTime = [bird('Passer domesticus', 5000, 60), ...birds];
+    recent = birds;
+    await alert.check(config);
+  };
+  const owl = bird('Tyto alba', 1, 0);
+  const wryneck = bird('Jynx torquilla', 1, 0);
+
+  await hear(owl); // already there at startup
+  await hear(owl);
+  assert.deepEqual(published, []);
+
+  refuse = true;
+  await assert.rejects(hear(owl, wryneck), /refused/);
+  refuse = false;
+  await hear(owl, wryneck);
+  await hear(owl, wryneck);
+  assert.deepEqual(published, ['Jynx torquilla']);
+
+  await hear(); // both left
+  await hear(owl);
+  assert.deepEqual(published, ['Jynx torquilla', 'Tyto alba']);
+});
+
+test('odd bird alert: the end of the first week does not announce everyone', async () => {
+  const published = [];
+  const alert = createOddBirdAlert(async (b) => published.push(b.scientific_name));
+  recent = [bird('Tyto alba', 1, 1)];
+  allTime = [bird('Passer domesticus', 50, 6), ...recent];
+  await alert.check(config);
+  allTime = [bird('Passer domesticus', 50, 7.1), ...recent];
+  await alert.check(config);
+  assert.deepEqual(published, []);
 });
 
 test('images: retried while BirdNET-Go fetches them, dropped for a day when there is none', async (t) => {
@@ -129,7 +174,7 @@ test('images: retried while BirdNET-Go fetches them, dropped for a day when ther
 test('odd bird: a confidence equal to the minimum is accepted', () => {
   const regular = bird('Passer domesticus', 5000, 60);
   const visitor = bird('Tyto alba', 1, 0, 0, 0.57); // 0.57 * 100 = 56.99999999999999
-  assert.equal(findOddBird([regular, visitor], [visitor], { minConfidence: 57 }).status, 'found');
+  assert.equal(findOddBirds([regular, visitor], [visitor], { minConfidence: 57 }).status, 'found');
 });
 
 test('connection errors name their cause', async () => {

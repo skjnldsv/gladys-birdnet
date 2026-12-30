@@ -1,6 +1,6 @@
 import { WIDGET_COLORS } from '@gladysassistant/integration-sdk';
 import { getSpeciesImage, getSpeciesSummary, ImageNotFoundError } from './birdnet.js';
-import { findOddBird } from './oddBird.js';
+import { findOddBirds } from './oddBird.js';
 
 const TTL_SECONDS = 60;
 const MAX_ROWS = 8; // a Gladys card-list in `list` display shows 8 rows at most
@@ -36,7 +36,7 @@ export async function getWidgetImage(key, config) {
   }
 }
 
-const percent = (confidence) => Math.round((confidence ?? 0) * 100);
+export const percent = (confidence) => Math.round((confidence ?? 0) * 100);
 // Timestamps carry the station's own offset: read its wall clock as is.
 const clock = (iso) => iso.slice(11, 16);
 const dayMonth = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
@@ -91,7 +91,7 @@ async function oddBird({ settings, config }) {
     getSpeciesSummary(config.birdnet_url),
     getSpeciesSummary(config.birdnet_url, Number(settings.window ?? '2')),
   ]);
-  const { status, bird } = findOddBird(allTime, recent, { minConfidence: config.min_confidence });
+  const { status, birds } = findOddBirds(allTime, recent, { minConfidence: config.min_confidence });
 
   if (status === 'learning') {
     return content([
@@ -105,6 +105,7 @@ async function oddBird({ settings, config }) {
     return content([body('Only the regulars lately.', 'Que des habitués ces derniers temps.')]);
   }
 
+  const [bird] = birds;
   const image = imageKey(bird.scientific_name);
   const name = bird.common_name || bird.scientific_name;
   const isNew = bird.before === 0;

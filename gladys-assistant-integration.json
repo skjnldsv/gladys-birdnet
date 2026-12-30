@@ -102,5 +102,33 @@
       },
       "icon": "clock"
     }
+  ],
+  "scene_triggers": [
+    {
+      "key": "odd_bird",
+      "label": { "en": "An odd bird is heard", "fr": "Un drôle d'oiseau est entendu" },
+      "description": {
+        "en": "A bird never heard before, or a rare one.",
+        "fr": "Un oiseau jamais entendu, ou rare."
+      },
+      "variables": [
+        { "key": "name", "type": "string", "label": { "en": "Bird", "fr": "Oiseau" } },
+        {
+          "key": "scientific_name",
+          "type": "string",
+          "label": { "en": "Scientific name", "fr": "Nom scientifique" }
+        },
+        {
+          "key": "count",
+          "type": "number",
+          "label": { "en": "Times ever", "fr": "Fois au total" }
+        },
+        {
+          "key": "confidence",
+          "type": "number",
+          "label": { "en": "Confidence (%)", "fr": "Confiance (%)" }
+        }
+      ]
+    }
   ]
 }

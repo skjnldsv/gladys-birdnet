@@ -25,6 +25,13 @@ A bird is odd if it was never heard before the period you picked, or if it's les
 
 During the first week every species is new, so the widget just says it's still learning. That's normal.
 
+## Get told about an odd bird
+
+1. Create a scene and add the trigger **An odd bird is heard**.
+2. Add an action, for example **Send a message**. You can use the bird's name, its scientific name, how many times it was heard and the confidence.
+
+It checks every five minutes, and tells you once per bird. That bird can come up again once it has been gone for a day or two. Birds that were already there when the integration starts don't count, and nothing is sent during the first week.
+
 ## Troubleshooting
 
 - **Unreachable**: use the IP address of the machine, not `localhost`.
