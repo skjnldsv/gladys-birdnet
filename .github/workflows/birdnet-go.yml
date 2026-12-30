@@ -1,0 +1,55 @@
+# Tests the widgets against the real BirdNET-Go image, filled with invented birds.
+# Also every week: a new BirdNET-Go can change its API without any commit here.
+name: BirdNET-Go
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  real:
+    runs-on: ubuntu-latest
+    name: Real BirdNET-Go
+    timeout-minutes: 10
+    env:
+      BIRDNET_URL: http://127.0.0.1:8080
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false # no git push here
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Start BirdNET-Go
+        run: |
+          mkdir -p "$RUNNER_TEMP/birdnet"
+          docker run -d --name birdnet-go -p 127.0.0.1:8080:8080 -e TZ=UTC \
+            -e BIRDNET_UID="$(id -u)" -e BIRDNET_GID="$(id -g)" \
+            -v "$RUNNER_TEMP/birdnet:/data" ghcr.io/tphakala/birdnet-go:latest
+          curl -sSf --retry 60 --retry-delay 1 --retry-all-errors "$BIRDNET_URL/api/v2/health"
+
+      - name: Add the birds
+        run: sqlite3 -bail "$RUNNER_TEMP/birdnet/birdnet.db" < test/birdnet-go/seed.sql
+
+      - name: Run tests
+        run: node --test test/birdnet-go/birdnet-go.test.js
+
+      - name: BirdNET-Go logs
+        if: failure()
+        run: docker logs birdnet-go
