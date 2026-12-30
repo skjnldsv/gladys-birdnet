@@ -8,10 +8,11 @@ const MAX_ROWS = 8; // a Gladys card-list in `list` display shows 8 rows at most
 // Image key -> scientific name. Gladys only asks for keys of a content it was
 // just served, so this is always filled first.
 const imageNames = new Map();
-const withoutImage = new Set();
+const withoutImage = new Map(); // scientific name -> when BirdNET-Go had no picture
+const IMAGE_RETRY_MS = 24 * 60 * 60 * 1000;
 
 function imageKey(scientificName) {
-  if (withoutImage.has(scientificName)) {
+  if (Date.now() - withoutImage.get(scientificName) < IMAGE_RETRY_MS) {
     return undefined;
   }
   const slug = scientificName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -29,7 +30,7 @@ export async function getWidgetImage(key, config) {
     return await getSpeciesImage(config.birdnet_url, scientificName);
   } catch (error) {
     if (error instanceof ImageNotFoundError) {
-      withoutImage.add(scientificName); // left out of the next content
+      withoutImage.set(scientificName, Date.now()); // left out of the next content
     }
     throw error;
   }

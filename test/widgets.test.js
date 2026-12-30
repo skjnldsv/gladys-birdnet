@@ -112,7 +112,7 @@ test('odd bird: low confidence, regulars and the first week are ignored', () => 
   assert.equal(findOddBird([], [], options).status, 'learning');
 });
 
-test('images: retried while BirdNET-Go fetches them, dropped when there is none', async () => {
+test('images: retried while BirdNET-Go fetches them, dropped for a day when there is none', async (t) => {
   imagePending = 2;
   assert.equal(await getSpeciesImage(config.birdnet_url, 'Turdus merula', 5), '/9j/');
 
@@ -121,6 +121,9 @@ test('images: retried while BirdNET-Go fetches them, dropped when there is none'
   assert.equal(image, 'bird-upupa-epops');
   await assert.rejects(getWidgetImage(image, config), /No picture/);
   assert.equal(cards(await get('top_birds'))[0].image, undefined);
+
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() + DAY + 1000 });
+  assert.equal(cards(await get('top_birds'))[0].image, image);
 });
 
 test('odd bird: a confidence equal to the minimum is accepted', () => {
