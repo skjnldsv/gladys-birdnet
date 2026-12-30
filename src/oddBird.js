@@ -8,19 +8,19 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /**
  * @param {Array} allTime species summary since the beginning
  * @param {Array} recent species summary of the window
- * @returns {{ status: 'learning' | 'none' | 'found', bird?: object }}
+ * @returns {{ status: 'learning' | 'none' | 'found', birds: object[] }} rarest first
  */
-export function findOddBird(allTime, recent, { minConfidence, now = Date.now() }) {
+export function findOddBirds(allTime, recent, { minConfidence, now = Date.now() }) {
   const firstEver = Math.min(...allTime.map((s) => Date.parse(s.first_heard)).filter(Boolean));
   // During the first days every species is new, so nothing is odd yet.
   if (!Number.isFinite(firstEver) || now - firstEver < LEARNING_DAYS * DAY_MS) {
-    return { status: 'learning' };
+    return { status: 'learning', birds: [] };
   }
 
   const totals = new Map(allTime.map((s) => [s.scientific_name, s]));
   const allDetections = allTime.reduce((sum, s) => sum + s.count, 0);
 
-  const [bird] = recent
+  const birds = recent
     .filter((s) => (s.max_confidence ?? 0) >= minConfidence / 100)
     .map((s) => {
       const total = totals.get(s.scientific_name) ?? s;
@@ -39,5 +39,5 @@ export function findOddBird(allTime, recent, { minConfidence, now = Date.now() }
         Date.parse(b.last_heard) - Date.parse(a.last_heard),
     );
 
-  return bird ? { status: 'found', bird } : { status: 'none' };
+  return { status: birds.length > 0 ? 'found' : 'none', birds };
 }

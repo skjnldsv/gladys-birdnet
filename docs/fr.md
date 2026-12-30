@@ -25,6 +25,13 @@ Un oiseau est inhabituel s'il n'avait jamais été entendu avant la période cho
 
 La première semaine, toutes les espèces sont nouvelles. Le widget indique donc qu'il découvre encore les habitués, c'est normal.
 
+## Être prévenu d'un drôle d'oiseau
+
+1. Créez une scène et ajoutez le déclencheur **Un drôle d'oiseau est entendu**.
+2. Ajoutez une action, par exemple **Envoyer un message**. Vous pouvez y mettre le nom de l'oiseau, son nom scientifique, le nombre de fois où il a été entendu et la confiance.
+
+La vérification a lieu toutes les cinq minutes, avec un seul message par oiseau. Le même oiseau peut revenir après un ou deux jours d'absence. Les oiseaux déjà là au démarrage de l'intégration ne comptent pas, et rien n'est envoyé la première semaine.
+
 ## Dépannage
 
 - **Injoignable** : utilisez l'adresse IP de la machine, pas `localhost`.

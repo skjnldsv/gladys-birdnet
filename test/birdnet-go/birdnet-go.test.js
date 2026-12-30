@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { validateWidgetContent } from '@gladysassistant/integration-sdk';
+import { createOddBirdAlert } from '../../src/oddBirdAlert.js';
 import { WIDGETS, getWidgetImage } from '../../src/widgets.js';
 
 const config = { birdnet_url: process.env.BIRDNET_URL, min_confidence: 80 };
@@ -45,6 +46,17 @@ test('odd bird: the first-timer, not the doubtful one', options, async () => {
     [1, 93],
   );
   assert.match(components.at(-1).text.en, /^New here! Last heard \d\d\/\d\d at \d\d:\d\d\.$/);
+});
+
+test('odd bird alert: announces the first-timer', options, async () => {
+  const published = [];
+  const alert = createOddBirdAlert(async (bird) => published.push(bird));
+  await alert.check({ ...config, min_confidence: 99 }); // nobody is odd yet
+  await alert.check(config);
+  assert.deepEqual(
+    published.map((b) => [b.common_name, b.total]),
+    [['Common Hoopoe', 1]],
+  );
 });
 
 test('pictures: a real JPEG', options, async () => {

@@ -14,6 +14,10 @@ _Made-up station, real widgets._
 
 Names come in whatever language you picked in BirdNET-Go. The rest is in English and French.
 
+## Get told about an odd bird
+
+There's a scene trigger too: **An odd bird is heard**. Use it to send yourself a message, with the bird's name, how many times it was heard and the confidence. It checks every five minutes and tells you once per bird.
+
 ## Install it
 
 You need Gladys 5.1 or later, and a BirdNET-Go that Gladys can reach on your network.
