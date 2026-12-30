@@ -1,10 +1,5 @@
 import { WIDGET_COLORS } from '@gladysassistant/integration-sdk';
-import {
-  getRecentDetections,
-  getSpeciesImage,
-  getSpeciesSummary,
-  ImageNotFoundError,
-} from './birdnet.js';
+import { getSpeciesImage, getSpeciesSummary, ImageNotFoundError } from './birdnet.js';
 import { findOddBird } from './oddBird.js';
 
 const TTL_SECONDS = 60;
@@ -142,25 +137,19 @@ async function oddBird({ settings, config }) {
 }
 
 async function latestBirds({ config }) {
-  // One bird can sing fifty times in a row: read further back, keep one row each.
-  const detections = await getRecentDetections(config.birdnet_url, 200);
-  const latest = new Map();
-  for (const detection of detections) {
-    if (!latest.has(detection.scientificName)) {
-      latest.set(detection.scientificName, detection);
-    }
-  }
-  if (latest.size === 0) {
+  const species = await getSpeciesSummary(config.birdnet_url);
+  if (species.length === 0) {
     return content([body('No bird heard yet.', 'Aucun oiseau entendu.')]);
   }
+  species.sort((a, b) => Date.parse(b.last_heard) - Date.parse(a.last_heard));
   return content([
     {
       type: 'card-list',
       display: 'list',
-      items: [...latest.values()].slice(0, MAX_ROWS).map((d) => ({
-        title: d.commonName || d.scientificName,
-        subtitle: `${dayMonth(d.date)} · ${d.time.slice(0, 5)} · ${percent(d.confidence)} %`,
-        image: imageKey(d.scientificName),
+      items: species.slice(0, MAX_ROWS).map((s) => ({
+        title: s.common_name || s.scientific_name,
+        subtitle: `${dayMonth(s.last_heard)} · ${clock(s.last_heard)} · ${percent(s.max_confidence)} %`,
+        image: imageKey(s.scientific_name),
       })),
     },
   ]);

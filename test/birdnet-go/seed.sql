@@ -14,8 +14,13 @@ SELECT model_id, id, unixepoch() - 3600 - i * 28800, 0.95
 FROM labels, n
 WHERE scientific_name = 'Turdus merula';
 
--- Hoopoe: once, just now. Tawny owl: even more recent, but BirdNET-Go is not sure.
+-- Hoopoe: once, two minutes ago.
 INSERT INTO detections (model_id, label_id, detected_at, confidence)
-SELECT model_id, id, unixepoch() - 120, 0.93 FROM labels WHERE scientific_name = 'Upupa epops'
-UNION ALL
-SELECT model_id, id, unixepoch() - 60, 0.5 FROM labels WHERE scientific_name = 'Strix aluco';
+SELECT model_id, id, unixepoch() - 120, 0.93 FROM labels WHERE scientific_name = 'Upupa epops';
+
+-- Tawny owl: 250 times in the last minute, but BirdNET-Go is not sure.
+WITH RECURSIVE n(i) AS (SELECT 0 UNION ALL SELECT i + 1 FROM n WHERE i < 249)
+INSERT INTO detections (model_id, label_id, detected_at, confidence)
+SELECT model_id, id, unixepoch() - i % 60, 0.5
+FROM labels, n
+WHERE scientific_name = 'Strix aluco';

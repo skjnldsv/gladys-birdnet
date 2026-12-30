@@ -21,7 +21,6 @@ const bird = (name, count, first, last = 0, confidence = 0.95) => ({
 
 let allTime;
 let recent;
-let detections;
 let imagePending;
 let server;
 let config;
@@ -40,12 +39,7 @@ before(async () => {
       }
       return;
     }
-    const data =
-      url.pathname === '/api/v2/detections/recent'
-        ? detections
-        : url.searchParams.has('start_date')
-          ? recent
-          : allTime;
+    const data = url.searchParams.has('start_date') ? recent : allTime;
     res.end(JSON.stringify(data));
   });
   await new Promise((resolve) => {
@@ -66,18 +60,11 @@ test('top birds: sorted, capped to 8 rows, accepted by the SDK validator', async
   assert.equal(cards(content)[0].subtitle, 'Species number11x · 12×');
 });
 
-test('latest birds: one row per species, newest first', async () => {
-  const heard = (name, time) => ({
-    scientificName: name,
-    commonName: name,
-    date: '2026-12-26',
-    time,
-    confidence: 0.912,
-  });
-  detections = [
-    heard('Erithacus rubecula', '18:02:11'),
-    heard('Erithacus rubecula', '18:01:00'),
-    heard('Turdus merula', '17:00:00'),
+test('latest birds: newest first, whatever the count', async () => {
+  const heard = (name, count, last) => ({ ...bird(name, count, 40, 0, 0.912), last_heard: last });
+  allTime = [
+    heard('Turdus merula', 5000, '2026-12-26T17:00:00+01:00'),
+    heard('Erithacus rubecula', 1, '2026-12-26T18:02:11+01:00'),
   ];
   const content = await get('latest_birds');
   assert.deepEqual(validateWidgetContent(content), []);
@@ -90,7 +77,6 @@ test('latest birds: one row per species, newest first', async () => {
 test('empty database: every widget still renders', async () => {
   allTime = [];
   recent = null; // Go serializes an empty slice as null in places
-  detections = [];
   for (const key of Object.keys(WIDGETS)) {
     assert.deepEqual(validateWidgetContent(await get(key)), [], key);
   }

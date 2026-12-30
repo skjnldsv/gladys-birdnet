@@ -19,15 +19,16 @@ test('top birds: real counts, limited to the chosen period', options, async () =
   const allTime = await get('top_birds', { period: '0' });
   assert.deepEqual(
     allTime.filter((c) => c.type === 'value').map((c) => c.value),
-    [3, 122],
+    [3, 371],
   );
-  assert.equal(cards(allTime)[0].subtitle, 'Turdus merula · 120×');
+  assert.equal(cards(allTime)[0].subtitle, 'Strix aluco · 250×');
+  assert.equal(blackbird(allTime).subtitle, 'Turdus merula · 120×');
 
   const [, count] = blackbird(await get('top_birds', { period: '7' })).subtitle.match(/(\d+)×$/);
   assert.ok(count >= 18 && count <= 21, `${count} blackbirds in 7 days`);
 });
 
-test('latest birds: one row per species, newest first', options, async () => {
+test('latest birds: a noisy bird does not hide the others', options, async () => {
   const items = cards(await get('latest_birds'));
   assert.deepEqual(
     items.map((c) => c.title),
