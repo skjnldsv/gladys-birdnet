@@ -193,6 +193,12 @@ test('localDate crosses month ends', () => {
   assert.equal(localDate(1, new Date(2026, 2, 1, 0, 30)), '2026-02-28');
 });
 
+test('the manifest declares the local transport: only BirdNET-Go is called', async () => {
+  // Without transports, the Local / Cloud filters of the catalog never list the integration.
+  const url = new URL('../gladys-assistant-integration.json', import.meta.url);
+  assert.deepEqual(JSON.parse(await readFile(url, 'utf8')).transports, ['local']);
+});
+
 test('manifest, package and code agree', async () => {
   const read = async (file) =>
     JSON.parse(await readFile(new URL(`../${file}`, import.meta.url), 'utf8'));
