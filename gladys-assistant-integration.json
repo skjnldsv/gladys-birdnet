@@ -11,6 +11,7 @@
   "cover_image": "https://raw.githubusercontent.com/skjnldsv/gladys-birdnet/main/cover.png",
   "gladys_version": ">=5.1.0",
   "categories": ["environment"],
+  "transports": ["local"],
   "config_schema": [
     {
       "key": "birdnet_url",

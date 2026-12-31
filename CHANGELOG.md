@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Declares the `local` transport, so the Local filter of the Gladys catalog lists the integration.
+
 ## [1.0.0-beta.2] - 2026-12-29
 
 ### Changed
